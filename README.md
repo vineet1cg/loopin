@@ -107,6 +107,8 @@ npm run dev:api
 npm run dev:mobile
 ```
 
+> **Monorepo Note:** Always start Expo via `npm run dev:mobile` (or `npm start`, `npm run android`, `npx expo start apps/mobile`, or `cd apps/mobile && npx expo start`). Running bare `npx expo start` from the repository root causes Expo CLI to treat the monorepo root (which has no `main` entry or `app.json`) as the project root and fall back to `node_modules/expo/AppEntry.js` looking for `../../App`.
+
 Create two real accounts via the **Create account** flow on the mobile app (or `POST /api/v1/auth/register`) to test live 1-on-1 and group messaging.
 
 ---
