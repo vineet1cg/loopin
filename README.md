@@ -1,6 +1,6 @@
 # LoopIn — Real-Time Group & Coordination Chat
 
-**LoopIn** is a production-ready React Native (Expo) mobile application and Node.js/Socket.IO/PostgreSQL backend built for real-time 1-on-1 and group coordination—featuring production authentication (JWT access + rotating refresh tokens), offline-first SQLite caching & outbox sync, voice notes, photo sharing, live in-chat polls, message-to-task action cards, and deterministic unread "Catch Up" summaries.
+**LoopIn** is a production-ready React Native (Expo) mobile application and standalone Node.js/Socket.IO/PostgreSQL backend built for real-time 1-on-1 and group coordination—featuring production authentication (JWT access + rotating refresh tokens), offline-first SQLite caching & outbox sync, voice notes, photo sharing, live in-chat polls, message-to-task action cards, and deterministic unread "Catch Up" summaries.
 
 ---
 
@@ -25,48 +25,59 @@
 - **"Catch Up" Unread Summary:** Summarizes unread highlights (decisions, questions, key updates), active polls with leading options, and open tasks cleanly in one modal.
 
 ### Design System
-- Styled with the **Apple Minimal** design system ([tokens.ts](./apps/mobile/src/theme/tokens.ts)): `#FFFFFF` surfaces, `#1D1D1F` primary text, `#6E6E73` muted copy, flat `1px` `#E5E7EB` borders, pill CTAs (`#0071E3`), and modest `8px` card radii.
+- Styled with the **Apple Minimal** design system ([tokens.ts](./src/theme/tokens.ts)): `#FFFFFF` surfaces, `#1D1D1F` primary text, `#6E6E73` muted copy, flat `1px` `#E5E7EB` borders, pill CTAs (`#0071E3`), and modest `8px` card radii.
 
 ---
 
-## Monorepo Structure
+## Project Structure
+
+The Expo mobile app and Node.js backend are kept completely separate with independent `package.json` and `node_modules` directories:
 
 ```text
 /
-├── apps/
-│   ├── api/                 # Express + Socket.IO + Prisma + PostgreSQL + Jest/Supertest
-│   └── mobile/              # React Native (Expo SDK 58 + Expo Router + SQLite + EAS)
-├── packages/
-│   └── shared/              # @loopin/shared: Zod schemas, DTO types, Socket events, helpers
+├── src/
+│   ├── app/                 # Expo Router screens & layouts (_layout.tsx, (auth), (tabs), chat/[id], new-chat)
+│   ├── components/          # Chat cards, modals, Apple Minimal UI components, and Expo starter components
+│   ├── context/             # AuthContext, Socket.IO lifecycle, NetInfo & offline outbox flushing
+│   ├── lib/                 # API client (single-flight refresh), SQLite cache/outbox, Socket.IO & config
+│   ├── shared/              # Mobile DTO types, constants, and Socket.IO event contracts
+│   ├── theme/               # Apple Minimal design tokens
+│   └── __tests__/           # Jest + React Native Testing Library unit/component tests
+├── assets/                  # App icons, adaptive icons, and splash assets
+├── backend/                 # Standalone Express + Socket.IO + Prisma + PostgreSQL API
+│   ├── prisma/              # PostgreSQL Prisma schema
+│   ├── src/                 # API routes, Socket.IO server, services, shared Zod schemas & helpers, tests
+│   └── package.json         # Independent backend dependencies & scripts
 ├── doc/                     # Specs and architecture notes
-├── render.yaml              # Render Blueprint (PostgreSQL + API Web Service)
-├── docker-compose.yml       # Local PostgreSQL + API option
-└── package.json             # npm workspaces root
+├── app.json                 # Expo SDK 58 configuration & native plugins
+├── eas.json                 # EAS Build profiles (Android .apk)
+├── render.yaml              # Render Blueprint (PostgreSQL + backend Web Service)
+├── docker-compose.yml       # Local PostgreSQL + backend container setup
+└── package.json             # Independent Expo mobile app dependencies & scripts
 ```
 
 ---
 
 ## Deploying Backend on Render
 
-This repository includes a ready-to-use [`render.yaml`](./render.yaml) Blueprint.
+This repository includes a ready-to-use [`render.yaml`](./render.yaml) Blueprint targeting `rootDir: backend`.
 
 1. Push this repository to **GitHub**.
 2. Go to [Render Dashboard](https://dashboard.render.com/) → **New +** → **Blueprint**.
 3. Connect your GitHub repository. Render reads `render.yaml` and provisions:
    - `loopin-db` (managed PostgreSQL database)
-   - `loopin-api` (Node Web Service with `/health` check and automatic `prisma db push` on boot)
+   - `loopin-api` (Node Web Service built from `backend/` with `/health` check and automatic `prisma db push` on boot)
 4. Once deployed, copy your Render service URL (for example `https://loopin-api.onrender.com`) and verify `https://loopin-api.onrender.com/health` returns `{"ok":true,"status":"healthy","db":"connected"}`.
 
 ---
 
 ## Building the Android `.apk` with EAS
 
-[`apps/mobile/eas.json`](./apps/mobile/eas.json) is pre-configured with `preview` and `production` profiles that output an installable Android `.apk` (`"buildType": "apk"`).
+[`eas.json`](./eas.json) at the repository root is pre-configured with `preview` and `production` profiles that output an installable Android `.apk` (`"buildType": "apk"`).
 
-1. Update `EXPO_PUBLIC_API_URL` in [`apps/mobile/eas.json`](./apps/mobile/eas.json) to your live Render HTTPS URL (e.g. `https://your-service.onrender.com`).
-2. Authenticate and initialize EAS inside `apps/mobile`:
+1. Update `EXPO_PUBLIC_API_URL` in [`eas.json`](./eas.json) to your live Render HTTPS URL (e.g. `https://your-service.onrender.com`).
+2. Authenticate and initialize EAS from the repository root:
    ```bash
-   cd apps/mobile
    npx eas-cli login
    npx eas-cli init
    ```
@@ -85,29 +96,22 @@ This repository includes a ready-to-use [`render.yaml`](./render.yaml) Blueprint
 - Node.js `>= 20`
 - PostgreSQL running locally (or `docker compose up`)
 
-### Setup & Run
+### 1. Start the Backend (`backend/`)
 ```bash
-# 1. Install all workspace dependencies
+cd backend
 npm install
-
-# 2. Build shared package & generate Prisma client
-npm run build:shared
-npx prisma generate --schema=apps/api/prisma/schema.prisma
-
-# 3. Configure apps/api/.env (copy from apps/api/.env.example)
-cp apps/api/.env.example apps/api/.env
-
-# 4. Push database schema
-npx prisma db push --schema=apps/api/prisma/schema.prisma
-
-# 5. Start API server (http://localhost:4000)
-npm run dev:api
-
-# 6. In another terminal, start Expo mobile app
-npm run dev:mobile
+cp .env.example .env
+npx prisma generate --schema=prisma/schema.prisma
+npx prisma db push --schema=prisma/schema.prisma
+npm run dev
 ```
 
-> **Monorepo Note:** Always start Expo via `npm run dev:mobile` (or `npm start`, `npm run android`, `npx expo start apps/mobile`, or `cd apps/mobile && npx expo start`). Running bare `npx expo start` from the repository root causes Expo CLI to treat the monorepo root (which has no `main` entry or `app.json`) as the project root and fall back to `node_modules/expo/AppEntry.js` looking for `../../App`.
+### 2. Start the Expo Mobile App (root `/`)
+```bash
+# From repository root
+npm install
+npx expo start
+```
 
 Create two real accounts via the **Create account** flow on the mobile app (or `POST /api/v1/auth/register`) to test live 1-on-1 and group messaging.
 
@@ -116,15 +120,16 @@ Create two real accounts via the **Create account** flow on the mobile app (or `
 ## Running Tests & Typechecks
 
 ```bash
-# Typecheck all workspaces (@loopin/shared, @loopin/api, @loopin/mobile)
+# Mobile app (from repository root)
 npm run typecheck
+npm test
+npx expo-doctor
 
-# Run shared unit tests + mobile RNTL component tests
-npm run test:shared
-npm run test:mobile
-
-# Run API + Socket.IO integration tests against PostgreSQL
-DATABASE_URL="postgresql://postgres@localhost:5432/loopin_test?schema=public" NODE_ENV=test npm run test:api
+# Backend unit + PostgreSQL integration tests (from backend/)
+cd backend
+npm run typecheck
+npm run build
+DATABASE_URL="postgresql://postgres@localhost:5432/loopin_test?schema=public" NODE_ENV=test npm test
 ```
 
 ---

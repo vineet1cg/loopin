@@ -1,32 +1,59 @@
 {
-  "name": "loopin-monorepo",
+  "name": "loopin",
   "version": "1.0.0",
-  "private": true,
-  "description": "LoopIn — Real-Time Group & Coordination Chat (React Native Expo + Node.js/Socket.IO/PostgreSQL)",
-  "workspaces": [
-    "packages/*",
-    "apps/*"
-  ],
-  "scripts": {
-    "build:shared": "npm run build --workspace=@loopin/shared",
-    "build:api": "npm run build:shared && npm run build --workspace=@loopin/api",
-    "dev:api": "npm run dev --workspace=@loopin/api",
-    "dev:mobile": "npm run start --workspace=@loopin/mobile",
-    "start": "npm run start --workspace=@loopin/mobile",
-    "android": "npm run android --workspace=@loopin/mobile",
-    "ios": "npm run ios --workspace=@loopin/mobile",
-    "web": "npm run web --workspace=@loopin/mobile",
-    "test": "npm run test --workspace=@loopin/shared && npm run test --workspace=@loopin/api && npm run test --workspace=@loopin/mobile",
-    "test:shared": "npm run test --workspace=@loopin/shared",
-    "test:api": "npm run build:shared && npm run test --workspace=@loopin/api",
-    "test:mobile": "npm run test --workspace=@loopin/mobile",
-    "typecheck": "npm run typecheck --workspace=@loopin/shared && npm run typecheck --workspace=@loopin/api && npm run typecheck --workspace=@loopin/mobile"
-  },
-  "engines": {
-    "node": ">=20.0.0"
-  },
-  "overrides": {
+  "main": "expo-router/entry",
+  "dependencies": {
+    "@expo/ui": "~58.0.29",
+    "@expo/vector-icons": "^15.0.2",
+    "@react-native-community/netinfo": "12.0.1",
+    "expo": "~58.0.26",
+    "expo-asset": "~58.0.21",
+    "expo-audio": "~58.0.12",
+    "expo-constants": "~58.0.16",
+    "expo-device": "~58.0.5",
+    "expo-font": "~58.0.12",
+    "expo-glass-effect": "~58.0.5",
+    "expo-image": "~58.0.18",
+    "expo-image-manipulator": "~58.0.16",
+    "expo-image-picker": "~58.0.10",
+    "expo-linking": "~58.0.17",
+    "expo-router": "~58.0.32",
+    "expo-secure-store": "~58.0.3",
+    "expo-splash-screen": "~58.0.14",
+    "expo-sqlite": "~58.0.18",
+    "expo-status-bar": "~58.0.5",
+    "expo-symbols": "~58.0.5",
+    "expo-system-ui": "~58.0.7",
+    "expo-web-browser": "~58.1.0",
     "react": "19.3.0",
-    "react-dom": "19.3.0"
-  }
+    "react-dom": "19.3.0",
+    "react-native": "0.88.1",
+    "react-native-gesture-handler": "~3.3.0",
+    "react-native-reanimated": "4.7.1",
+    "react-native-safe-area-context": "~5.11.1",
+    "react-native-screens": "~4.30.1",
+    "react-native-web": "~0.21.4",
+    "react-native-worklets": "0.13.0",
+    "socket.io-client": "^4.8.4"
+  },
+  "devDependencies": {
+    "@testing-library/react-native": "^14.1.0",
+    "@types/jest": "30.0.0",
+    "@types/react": "~19.3.0",
+    "jest": "~30.5.2",
+    "jest-expo": "~58.0.15",
+    "typescript": "~6.0.3"
+  },
+  "scripts": {
+    "start": "expo start",
+    "reset-project": "node ./scripts/reset-project.js",
+    "android": "expo start --android",
+    "ios": "expo start --ios",
+    "web": "expo start --web",
+    "lint": "expo lint",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "jest",
+    "eas:apk": "eas build -p android --profile preview"
+  },
+  "private": true
 }

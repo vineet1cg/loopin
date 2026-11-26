@@ -12,6 +12,6 @@ This directory captures the candidate brainstorm, market pressure-testing, deep-
 ## Active Build Target
 
 - **Selected Submission Project:** **LoopIn** (Real-Time Group & Coordination Chat).
-- **Finalized Decisions:** Payment/expense splitting skipped; backend configured for **Render** (`render.yaml` Blueprint); Android `.apk` configured for **EAS Build** (`apps/mobile/eas.json`).
+- **Finalized Decisions:** Payment/expense splitting skipped; backend configured for **Render** (`render.yaml` Blueprint); Android `.apk` configured for **EAS Build** (`eas.json`).
 - **Previous Startup Research:** Documents `01`–`03` preserve the broader India-specific YC startup exploration (with MSME Job-Work *ChallanFlow* as the primary startup thesis) for future reference.
 - **Project Setup & Deployment Guide:** See the root [README.md](../README.md) for local development, testing, Render deployment, and EAS Android APK build instructions.

@@ -14,7 +14,7 @@
 | **Backend Hosting** | **Render** (`render.yaml` Blueprint for Web Service + managed PostgreSQL, automatic `prisma db push` on boot) |
 | **Production Authentication** | Real user registration & login with `bcryptjs` password hashing, short-lived JWT access tokens (`15m`), opaque SHA-256 hashed refresh tokens with rotation & reuse-detection revocation, and auth rate limiting |
 | **Fully Functional End-to-End** | Multi-user sign-up & login, live 1-on-1 & group chat, polls, tasks, catch-up summary, and voice/photo sharing |
-| **GitHub Repository** | Monorepo (`/apps/mobile`, `/apps/api`, `/packages/shared`, `/doc`) with automated tests, lint/typecheck, `render.yaml`, and `docker-compose.yml` |
+| **GitHub Repository** | Separate root Expo app (`/src`, `/assets`, `/app.json`, `/eas.json`) + standalone `/backend` (`/prisma`, `/src`, `/package.json`) + `/doc`, `render.yaml`, and `docker-compose.yml` |
 | **Installable Android APK** | Built via **EAS Build** (`eas.json` `preview` profile producing an installable `.apk`) so evaluators can install directly without Expo Go |
 
 ---
@@ -45,13 +45,13 @@
 ### Repo Layout
 ```text
 /
-├── apps/
-│   ├── mobile/          # React Native (Expo + TypeScript + EAS + Jest/RNTL)
-│   └── api/             # Node.js + Express + Socket.IO + Prisma + PostgreSQL + Jest
-├── packages/
-│   └── shared/          # Shared Zod schemas, poll/catchup helpers, WebSocket event types
-├── render.yaml          # Render Blueprint (PostgreSQL + API Web Service)
-├── docker-compose.yml   # Local PostgreSQL + API startup
+├── src/                 # Expo Router screens (src/app/), components, context, lib, shared DTOs, theme, tests
+├── assets/              # App icons & splash assets
+├── backend/             # Standalone Node.js + Express + Socket.IO + Prisma + PostgreSQL + Jest
+├── app.json             # Expo SDK 58 config
+├── eas.json             # EAS Build config (.apk)
+├── render.yaml          # Render Blueprint (PostgreSQL + backend Web Service)
+├── docker-compose.yml   # Local PostgreSQL + backend startup
 └── doc/                 # Project specs & startup research context
 ```
 
@@ -78,7 +78,7 @@
 * **Socket.IO Events:** `conversation:join`, `conversation:leave`, `message:send`, `message:new`, `message:updated`, `message:deleted`, `message:reaction`, `message:read`, `typing:start`, `typing:stop`, `typing:update`, `presence:update`, `conversation:new`, `card:updated`
 
 ### Mobile Production Guardrails & Design System
-* **Apple Minimal UI System (`apps/mobile/src/theme/tokens.ts`):** Bright `#FFFFFF` surfaces, crisp `#1D1D1F` typography, `#6E6E73` muted metadata, flat `1px` `#E5E7EB` borders (no heavy shadows or gradients), pill buttons (`rounded.full`), modest `8px` card radii, and electric blue `#0071E3` primary accents.
+* **Apple Minimal UI System (`src/theme/tokens.ts`):** Bright `#FFFFFF` surfaces, crisp `#1D1D1F` typography, `#6E6E73` muted metadata, flat `1px` `#E5E7EB` borders (no heavy shadows or gradients), pill buttons (`rounded.full`), modest `8px` card radii, and electric blue `#0071E3` primary accents.
 * Secure JWT storage via `expo-secure-store`.
 * Configurable/env-driven API Base URL (`EXPO_PUBLIC_API_URL` baked into the EAS APK build for the deployed Render HTTPS URL, plus a Server Connection setting on the login/profile screens with a live `/health` tester for local/cloud switching).
 * Unit & component tests (Jest + RNTL) + API/Socket integration tests (Jest + Supertest).

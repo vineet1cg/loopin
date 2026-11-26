@@ -10,15 +10,15 @@ services:
     runtime: node
     plan: free
     region: singapore
+    rootDir: backend
     healthCheckPath: /health
     buildCommand: >-
-      npm install --include=dev --workspace=@loopin/shared --workspace=@loopin/api --include-workspace-root
-      && npm run build:shared
-      && npx prisma generate --schema=apps/api/prisma/schema.prisma
-      && npm run build --workspace=@loopin/api
+      npm install --include=dev
+      && npx prisma generate --schema=prisma/schema.prisma
+      && npm run build
     startCommand: >-
-      npx prisma db push --schema=apps/api/prisma/schema.prisma --skip-generate
-      && node apps/api/dist/server.js
+      npx prisma db push --schema=prisma/schema.prisma --skip-generate
+      && node dist/server.js
     envVars:
       - key: NODE_ENV
         value: production
