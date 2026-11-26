@@ -1,0 +1,27 @@
+{
+  "name": "loopin-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "LoopIn — Real-Time Group & Coordination Chat (React Native Expo + Node.js/Socket.IO/PostgreSQL)",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "build:shared": "npm run build --workspace=@loopin/shared",
+    "build:api": "npm run build:shared && npm run build --workspace=@loopin/api",
+    "dev:api": "npm run dev --workspace=@loopin/api",
+    "dev:mobile": "npm run start --workspace=@loopin/mobile",
+    "test": "npm run test --workspace=@loopin/shared && npm run test --workspace=@loopin/api && npm run test --workspace=@loopin/mobile",
+    "test:shared": "npm run test --workspace=@loopin/shared",
+    "test:api": "npm run build:shared && npm run test --workspace=@loopin/api",
+    "test:mobile": "npm run test --workspace=@loopin/mobile",
+    "typecheck": "npm run typecheck --workspace=@loopin/shared && npm run typecheck --workspace=@loopin/api && npm run typecheck --workspace=@loopin/mobile"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "overrides": {
+    "react": "19.3.0"
+  }
+}

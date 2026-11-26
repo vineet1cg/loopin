@@ -1,0 +1,43 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: loopin-postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: loopin
+    ports:
+      - "5432:5432"
+    volumes:
+      - loopin_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    image: node:22-alpine
+    container_name: loopin-api
+    working_dir: /app
+    volumes:
+      - .:/app
+    ports:
+      - "4000:4000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PORT: 4000
+      NODE_ENV: development
+      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/loopin?schema=public
+      JWT_SECRET: loopin-local-docker-secret
+      JWT_EXPIRES_IN: 15m
+      REFRESH_TOKEN_DAYS: 30
+      CORS_ORIGIN: "*"
+      UPLOAD_DIR: /app/apps/api/uploads
+    command: >
+      sh -c "npm install && npm run build:shared && npx prisma generate --schema=apps/api/prisma/schema.prisma && npx prisma db push --schema=apps/api/prisma/schema.prisma && npm run dev --workspace=@loopin/api"
+
+volumes:
+  loopin_pgdata:
